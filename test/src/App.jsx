@@ -1,82 +1,118 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react";
+import "./index.css";
 
+const baseUrl = "https://jsonplaceholder.typicode.com/todos";
 
-const baseUrl = "https://jsonplaceholder.typicode.com/todos"
+const App = () => {
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [submittedTask, setSubmittedTask] = useState({});
+  const [todos, setTodos] = useState([]);
 
-function App() {
-    const [title, setTitle] = useState("")
-    const [description, setDescription] = useState("")
-    const [submittedTask, setsubmittedTask] = useState({})
+  const handleSubmit = (event) => {
+    event.preventDefault();
 
-    const handleSubmit = (e) => {
-        e.preventDefault()
+    const newTask = { title, description };
 
-        const newTask = { title, description }
+    fetch(baseUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newTask),
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        setSubmittedTask(data);
+        alert("Task submitted successfully");
 
-            fetch(baseUrl, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(newTask)
-            })
-            .then((response) => {
-                if (!response.ok) { throw new Error("Failed") }
-                return response.json()
-            })
-            .then((data) => {
-                setsubmittedTask(data)
-                alert("Task submitted successfully")
+        // Clear inputs so placeholders remain visible
+        setTitle("");
+        setDescription("");
+      })
+      .catch((error) => console.log(error));
+  };
 
-                setDescription("")
-                setTitle("")
-            })
-            .catch((error) => console.log(error))
+  useEffect(() => {
+    fetch(baseUrl)
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Failed");
+        }
+        return res.json();
+      })
+      .then((data) => {
+        setTodos(data);
+        console.log("Data from API >> ", data);
+      })
+      .catch((error) => console.error(error));
+  }, []);
 
-    }
+  const tasks = [submittedTask, ...todos];
 
+  return (
+    <div className="min-h-screen bg-gray-950 text-gray-100 flex flex-col items-center justify-center p-6">
+      <h1 className="text-5xl font-extrabold text-center text-indigo-500 mb-10 tracking-wide">
+        Task Management Application
+      </h1>
 
-    //THE USEEFFECT IS NOT WORKING......!!!
-    //WITHOUT THE USEEFFECT IT RE-RENDERS WITHE EACH KEY-STROKE
-    useEffect(()=>{ 
-        console.log("IT ENTERED THE USEEFFECT;")
-        fetch(baseUrl)
-            .then(res=>res.json())
-            .then(data=>console.log("task added;",data))
-            .catch(error=>console.error(error))  
-     },[])
+      <div className="w-full max-w-2xl bg-gray-900 p-8 rounded-xl shadow-lg">
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <label htmlFor="title" className="block text-gray-300 font-semibold mb-2">
+              Title of the Task
+            </label>
+            <input
+              id="title"
+              type="text"
+              placeholder="Enter task title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full px-4 py-3 rounded-lg border border-gray-700 bg-gray-800 text-gray-200 focus:ring-2 focus:ring-indigo-400 focus:outline-none"
+            />
+          </div>
 
-    return (
-        <main className='text-center bg-zinc-800 h-200 w-full p-20'>
-            <h1 className='text-red-600 text-4xl font-extrabold mb-5'>THIS IS A TASK MANAGEMENT APPLICATION</h1>
-            <div className='text-xl'>
-                <form onSubmit={handleSubmit}>
-                    <label className='text-white font-bold text-xl m-2'>Title of the Task;</label><br />
-                    <input
-                        className='m-2 border border-white border-4 rounded-md p-2 text-gray-300 text-2xl outline-0'
-                        type='text'
-                        id='Title'
-                        placeholder='Title of the task'
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)} /><br />
-                    <label className='m-2 text-white font-bold text-xl'>Description of the Task;</label><br />
-                    <input
-                        className='m-2 border border-white border-4 rounded-md p-2 text-gray-300 text-2xl outline-0'
-                        type='text'
-                        id='description'
-                        placeholder='Description of the task'
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)} /><br />
-                    <button 
-                        className='m-4 bg-transparent text-red-600 border border-red-600 p-2 rounded-md'
-                        type='submit'>Submit</button>
-                </form>
-                <h2>The Submitted Task</h2>
-                <div className='text-blue-700 font-bold text-2xl'>{submittedTask.title}:{submittedTask.description}</div>
-                    <>Data from API</>
-                <div>
+          <div>
+            <label htmlFor="description" className="block text-gray-300 font-semibold mb-2">
+              Description of the Task
+            </label>
+            <input
+              id="description"
+              type="text"
+              placeholder="Enter task description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full px-4 py-3 rounded-lg border border-gray-700 bg-gray-800 text-gray-200 focus:ring-2 focus:ring-indigo-400 focus:outline-none"
+            />
+          </div>
 
-                </div>
-            </div>
-        </main>
-    )
-}
-export default App
+          <button
+            type="submit"
+            className="w-full py-3 bg-indigo-600 text-white font-bold rounded-lg shadow-md hover:bg-indigo-700 transition duration-300"
+          >
+            Submit Task
+          </button>
+        </form>
+
+        <div className="mt-10">
+          <h2 className="text-2xl font-bold text-gray-200 mb-4">Submitted Task</h2>
+          <div className="bg-gray-800 p-4 rounded-lg text-indigo-300 font-semibold">
+            {submittedTask.title} : {submittedTask.description}
+          </div>
+
+          <h2 className="text-2xl font-bold text-gray-200 mt-6 mb-2">Data from API</h2>
+          <ol className="bg-gray-800 p-4 rounded-lg text-green-400 font-semibold space-y-2">
+            {tasks.map((task, index) => (
+              <li key={index}>{task.title}</li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default App;
